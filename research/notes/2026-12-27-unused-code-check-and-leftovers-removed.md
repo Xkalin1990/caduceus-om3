@@ -22,11 +22,14 @@ stock-index: none
 | `dm_llist`, `dg_ns`, `cm_pm`, `cv_col` | `.ext12` | 21 |
 | `cv_gid` | `.ext15` | 4 |
 | `rt_ctop` | `.ext16` | 4 |
-| `xb_tcgain` | `GUIDES.BIN` | 10 |
 
 - **To get one back:** the last commit on `main` with them is `21311e1b4d23e0bd95c02999803a35c79d92d7ee`.
 - **Left in, listed in `REVIEWED`:** `ar_list` and `ar_lab` (630 B) are used only while building: `build.py` copies the
-  arrows' menu on into `ds_buf`. They could move into `build.py`. `fl_sgd`, `fl_hlab`, `fl_llab` and `hl_cr` are used, by
-  their distance from the label before them.
+  arrows' menu on into `ds_buf`. They could move into `build.py`. `fl_sgd`, `fl_hlab`, `fl_llab`, `hl_cr` and
+  `xb_tcgain` are used, by their distance from the label before them.
+- **Caught by the suite:** the first build of this removed `xb_tcgain`, the grain's Cb / Cr gains, which `xb_c1e` reads as
+  `(10,a0)` from `xb_tgain`. `grain-mix-keeps-the-highlights` failed. The other removed data was then checked for reads
+  past the label before it: none. The check's message now names that label.
+- **`GUIDES.BIN` and `CODE.BIN` code:** nothing to remove.
 - **Open:** `build.py` makes two fillers of the curve layer's palette blue (0x614a5fe0, entries 29 and 30) for
   `cv_col`. Whether anything else draws with them was not checked, so that patch stays.

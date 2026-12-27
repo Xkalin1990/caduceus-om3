@@ -41,6 +41,12 @@ class Problems(unittest.TestCase):
         got = u.problems(self.graph(), {})
         self.assertEqual([p.split()[0] for p in got], ['old', 'helper'])
 
+    def test_the_message_names_the_label_before_it(self):
+        g = u.Graph({'table': set(), 'more': set(), 'xb:other': set()}, {'table', 'xb:other'},
+                    {'table': (0x100, 10), 'more': (0x10a, 10), 'xb:other': (0x108, 2)})
+        (got,) = u.problems(g, {})
+        self.assertIn('past the end of table into it', got)
+
     def test_a_reviewed_node_and_what_it_reaches_pass(self):
         self.assertEqual(u.problems(self.graph(), {'old': 'why'}), [])
 

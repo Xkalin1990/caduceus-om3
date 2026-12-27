@@ -6,7 +6,9 @@ A node is a named symbol in an .ext* section of p.elf, in the code block (xb.o, 
 - a block's header (its entry jumps, up to its relocation count),
 - a reached node: a relocation, an address build.py wrote into it, or its code running on into the next label.
 
-It does not see code that is called but does nothing, nor code after a `ret` with no label of its own.
+It does not see code that is called but does nothing, nor code after a `ret` with no label of its own. It reports data
+that is read only by its distance from the label before it: look for that before you remove anything, then list it in
+REVIEWED. `xb_tcgain` was removed for this reason once, and only the emulator suite caught it.
 """
 import bisect, collections, re, struct
 
@@ -23,6 +25,7 @@ REVIEWED = {
     'ar_list': _COPIED, 'ar_lab': _COPIED,
     'fl_sgd': _WHEEL, 'fl_hlab': _WHEEL, 'fl_llab': _WHEEL,
     'hl_cr': 'read as one table with hl_cb, 256 B before it (hradius.s)',
+    'xb:xb_tcgain': 'read at xb_tgain + 10 (xblock.s xb_c1e)',
 }
 
 STOP = re.compile(r'(ret|retf|rets|jmp|bra|rti)\b')
@@ -262,7 +265,15 @@ def problems(graph, reviewed=REVIEWED):
     dead = unreached(graph.edges, graph.roots) & set(graph.held)
     stale = sorted(set(reviewed) - dead)
     dead = unreached(graph.edges, graph.roots | set(reviewed)) & set(graph.held)
+
+    def before(n):
+        a = graph.held[n][0]
+        kind = n.rpartition(':')[0]
+        near = [m for m in graph.held if m.rpartition(':')[0] == kind and graph.held[m][0] < a]
+        return max(near, key=lambda m: graph.held[m][0], default='the block')
+
     where = lambda n: 'GUIDES.BIN +' if n.startswith('xb:') else 'CODE.BIN +' if n.startswith('pb:') else ''
-    return ([f'{n} ({where(n)}{graph.held[n][0]:#x}, {graph.held[n][1]} B): nothing reaches it. Remove it, or add it to '
-             'REVIEWED in tools/test/unused_code.py with the reason' for n in sorted(dead, key=lambda n: graph.held[n])] +
+    return ([f'{n} ({where(n)}{graph.held[n][0]:#x}, {graph.held[n][1]} B): nothing names it. Check that no code reads '
+             f'past the end of {before(n)} into it, then remove it, or add it to REVIEWED in tools/test/unused_code.py '
+             'with the reason' for n in sorted(dead, key=lambda n: graph.held[n])] +
             [f'{n}: in REVIEWED (tools/test/unused_code.py), but it is reached or gone. Remove its entry' for n in stale])
