@@ -1127,8 +1127,6 @@ xb_c1e:
 xb_tgain:                         /* g2: Y gain by the Film Grain strength 1..5 (g1, camera: 1024 about today's Med = 3;
                                      today's Low / High about 0.6 / 1.5 of it, so films' Low / Med / High -> 2 / 3 / 5) */
  .hword 400, 650, 1024, 1280, 1536
-xb_tcgain:                        /* Cb / Cr gain: 0.4375 of Y's, as g1 (our tile's chroma sigma 16 -> 7 at 3) */
- .hword 175, 284, 448, 560, 672
 
 /* xb_wl (ft8): `calls` from s_wl in the work-list builder 0x604b8cf7, a0 = job, before it picks the list by the
  * job's key (job+5352). A COLOR still (11) that already has our texture (job+8324, made at the set-up) and whose

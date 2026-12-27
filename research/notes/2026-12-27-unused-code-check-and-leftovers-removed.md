@@ -1,0 +1,32 @@
+---
+date: 2026-12-27
+status: emulator
+areas: [code-space, tooling]
+branch: claude/project-thread-7d8l6g
+issues: [260]
+stock-index: none
+---
+
+## A check for unused code, and the 4.4 KB it found removed (camera test pending)
+- **Check:** `static:unused-code` (`tools/test/unused_code.py`) follows every reference from the hooks, the patched stock
+  words and the headers of `GUIDES.BIN` and `CODE.BIN`, and fails on a routine or data block that nothing reaches.
+- **Proof that it works:** on the v0.42.1 build it reports the Shading pass and the `GUIDES.BIN` leftovers that
+  [#261 removed](2026-12-25-our-shading-pass-and-dead-block-code-removed.md).
+- **Its limits:** it does not see code that is called but does nothing, or code after a `ret` with no label of its own.
+
+| Taken out | Section | Bytes |
+|---|---|---|
+| `rz_pay2`, the second place for the Halation Radius pictures: empty, all of them fit in `rz_pay` | `.ext13` | 4,352 |
+| `vf_a` .. `vf_f`, `gl_f`, `hl_f`, `gs_f`: row cases that menu-order replaced with the wheel's | `.ext11` | 112 |
+| `lg_film`, `lg_lb` (and the macro `LGCB`) | `.ext13` | 10 |
+| `dm_llist`, `dg_ns`, `cm_pm`, `cv_col` | `.ext12` | 21 |
+| `cv_gid` | `.ext15` | 4 |
+| `rt_ctop` | `.ext16` | 4 |
+| `xb_tcgain` | `GUIDES.BIN` | 10 |
+
+- **To get one back:** the last commit on `main` with them is `21311e1b4d23e0bd95c02999803a35c79d92d7ee`.
+- **Left in, listed in `REVIEWED`:** `ar_list` and `ar_lab` (630 B) are used only while building: `build.py` copies the
+  arrows' menu on into `ds_buf`. They could move into `build.py`. `fl_sgd`, `fl_hlab`, `fl_llab` and `hl_cr` are used, by
+  their distance from the label before them.
+- **Open:** `build.py` makes two fillers of the curve layer's palette blue (0x614a5fe0, entries 29 and 30) for
+  `cv_col`. Whether anything else draws with them was not checked, so that patch stays.

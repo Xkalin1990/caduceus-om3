@@ -715,9 +715,9 @@ def build(defaults, testfile, out):
         t7 = [t for k, t in (struct.unpack_from('<II', m, o(base) + 8 * i) for i in range(n)) if k == 1]
         assert len(t7) == 1, hex(base)
         for item, pre in ((GL_IT, 'gl'), (HL_IT, 'hl'), (FR_IT, 'fr'), (GS_IT, 'gs')):   # v0.28 + Halation; borders + Border (Frame's old row)
-            t = sy[pre + '_f'] if base == 0x61536f2c else t7[0]     # left column: item 7's slider cell
             if item in (HL_IT, GS_IT, GL_IT) and base not in MO_SLIDER:   # menu-order: their panel is the wheel's (below)
                 continue
+            t = sy[pre + '_f'] if base == 0x61536f2c else t7[0]     # left column: item 7's slider cell
             sw_add(base, n, item, t)
     # colour mix: the Mix row = the H&S row (item 5398, key 5392) in every switch that has it, except the column update's
     # case (mx_case marks our page; H&S's own case -> cv_hs), the left cell (lc_mx, our "Mix" cell) and the row's
@@ -772,7 +772,7 @@ def build(defaults, testfile, out):
     # rgb-curves test 2 (owner: "the line isn't blue"): the Picture Mode curve layer's palette (record 0x614a63e0 ->
     # 0x614a5fe0, read when Picture Mode opens; a 32-colour OSD plane) has no blue. Its fillers 27..31 are 0x01010101;
     # 31 fills whole screens, 27..30 changed nothing on 29 screens (om-emu, each made magenta). 29 / 30 -> blue (and
-    # their copies 157 / 158), for the blue curve only (editor's cv_col).
+    # their copies 157 / 158), for the blue curve only.
     PAL = 0x614a5fe0
     assert struct.unpack_from('<II', m, o(0x614a63e0)) == (256, PAL)
     for i, argb in ((29, 0xff3c78ff), (30, 0xff28469c)):
@@ -826,25 +826,12 @@ def build(defaults, testfile, out):
     # 11389 -> our "HSL"
     assert struct.unpack_from('<HH', m, o(0x6154be9c)) == (3, 11389)
     struct.pack_into('<H', m, o(0x6154be9c) + 2, sy['IC_HSL'])
-    # Halation Radius (pictures 15..22): r5, the set of cells that fills rz_pay (.ext14) best goes there (the first such
-    # set in this fixed order), the rest into rz_pay2 (.ext13), each area in picture order
-    import itertools
-    rk = range(15, 23)
-    al = {k: (len(pics[k][2]) + 7) & ~7 for k in rk}
-    cap = sy['rz_pend'] - sy['rz_pay']
-    first = max((c for r in range(len(rk) + 1) for c in itertools.combinations(rk, r) if sum(al[k] for k in c) <= cap),
-                key=lambda c: sum(al[k] for k in c))
-    place, at2 = {}, {0: sy['rz_pay'], 1: sy['rz_pay2']}
-    for k in rk:
-        a_ = 0 if k in first else 1
-        place[k], at2[a_] = at2[a_], at2[a_] + al[k]
-    assert at2[0] <= sy['rz_pend'] and at2[1] <= sy['rz_pend2'], (hex(at2[0]), hex(at2[1]))
     at, end = sy['ic_pay'], sy['ic_pend']
     for k, (w, h, st) in enumerate(pics):
         if k == 23:                                # the Split toning row's cell: its own room (splitrow.s sp_pay, .ext15)
             at, end = sy['sp_pay'], sy['sp_pend']
-        elif k >= 15:
-            at, end = place[k], place[k] + len(st)
+        elif k == 15:                              # Halation Radius, pictures 15..22 (hrrow.s rz_pay, .ext14)
+            at, end = sy['rz_pay'], sy['rz_pend']
         assert at % 8 == 0 and at + len(st) <= end, (k, len(st))
         m[o(at):o(at) + len(st)] = st
         d = sy['ic_d%d' % k]

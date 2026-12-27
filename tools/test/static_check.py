@@ -12,6 +12,8 @@ A check that cannot run soundly raises Skip.
 """
 import argparse, ast, bisect, functools, hashlib, json, math, os, pathlib, re, struct, subprocess, sys, tempfile, time
 
+import unused_code
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 HOOKS_FILE = REPO / 'tools/test/hooks.json'
 ASPECT_FILE = REPO / 'tools/test/aspect_reads.tsv'
@@ -781,11 +783,22 @@ def call_slot(build, stock):
     return fails
 
 
+def unused(build, stock):
+    """#260: no routine or data of ours that nothing reaches (unused_code.py)."""
+    missing = [n for n in ('p.o', 'xb.o', 'pb.o') if not (build / n).is_file()]
+    if missing:
+        raise Skip(f'{build} has no {", ".join(missing)}')
+    sources = [f.read_text() for f in sorted(EDITOR_S.parent.iterdir()) if f.suffix in ('.s', '.inc')]
+    return unused_code.problems(unused_code.scan(build, read_main(build), MAIN_BASE, site_positions(build, stock),
+                                                 stock_main(stock), sources))
+
+
 CHECKS = {'release-rebuild': release_rebuild, 'hook-list': hook_list, 'hook-sections': hook_sections,
           'changed-bytes': changed_bytes, 'loader-end': loader_end, 'start-up-copy': start_up_copy,
           'section-order': section_order, 'comment-swallow': comment_swallow, 'set-names': set_names, 'call-slot': call_slot, 'bar-hues': bar_hues,
           'bar-saturation': bar_saturation, 'bar-tints': bar_tints,
-          'arrow-lists': arrow_lists, 'aspect-reads': aspect_reads}
+          'arrow-lists': arrow_lists, 'aspect-reads': aspect_reads,
+          'unused-code': unused}
 
 
 # ---------------------------------------------------------------- command line

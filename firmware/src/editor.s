@@ -2959,15 +2959,7 @@ ch_id:
  CHC nr_c, NRB, chc_back
  CHC nr_d, NRB, chd_back
  CHC nr_f, NRB, chf_back
- CHC vf_a, VFB, cha_back
- CHC vf_b, VFB, chb_back
- CHC vf_c, VFB, chc_back
- CHC vf_d, VFB, chd_back
- CHC vf_f, VFB, chf_back
- CHC gl_f, GLB, f2c_obj           /* v0.25 Glow / Clarity slider: as item 7's case (0x611c2ce8: the bar object with this id) */
- CHC hl_f, HLB, f2c_obj           /* v0.28 Halation slider */
- CHC fr_f, FRB, f2c_obj           /* borders: the Border slider (was the Frame choice row) */
- CHC gs_f, GSB, f2c_obj           /* g2: the Film Grain strength slider */
+ CHC fr_f, FRB, f2c_obj           /* borders: the Border slider, as item 7's case (0x611c2ce8: the bar object with this id) */
  CHC wg_a, WGB, cha_back          /* v0.25 WB grid row: as the Frame row, one option */
  CHC wg_b, WGB, chb_back
  CHC wg_c, WGB, chc_back
@@ -12531,12 +12523,7 @@ pt_na:                            /* Border and Halation passes that did not fin
  *   - hl_tk: the times of pass A (reading the frame), the map (blur, curve) and pass C (drawing) for the log.
  * The picture is the same byte for byte (only when the pass runs changes). research/NOTES.md, "glow-shots-2". */
  .set HL_YUS, 300000              /* r1: the photo's sleeps stop once they add up to 0.3 s (us, hl_yus) */
- .balign 8
-rz_pay2:                          /* r4: the Halation Radius cells that rz_pay (.ext14) has no room for (build.py) */
- .space 4352
-rz_pend2:
- .balign 2
-.section .ext11,"ax"               /* r5: hl_yld .. hl_c2 moved here from .ext13 (room for rz_pay2) */
+.section .ext11,"ax"               /* r5: hl_yld .. hl_c2 moved here from .ext13 */
  .balign 4
 /* hl_yld: `call hl_yld,[d2,d3,a2,a3],20`, no lock held (capture job's task): the sleep above; counts hl_yn, hl_yus. */
 hl_yld:
@@ -13599,11 +13586,6 @@ lg_new:
  .macro LGC i                     /* append lg_cv[\i] in decimal, "-" when not read yet */
  mov (lg_cv + 4 * \i),d0
  call lg_dv,[d2,d3],12
- .endm
- .macro LGCB i                    /* append " [" lg_cv[\i] "]" */
- LGS lg_lb
- LGC \i
- LGS lg_rb
  .endm
 
 /* lg_sum: `call lg_sum,[d2,d3,a2,a3],24`: the title, the log line (the build, the counters), the warnings. */
@@ -15881,8 +15863,6 @@ lg_end:
  .asciz "\r\n[END]"
 lg_tr:
  .asciz " truncated=yes"
-lg_film:
- .asciz " FILM "
 lg_film0:
  .asciz "FILM "
 lg_yes:
@@ -16155,8 +16135,6 @@ lg_sl:
  .asciz "/"
 lg_sl2:
  .asciz " / "
-lg_lb:
- .asciz " ["
 lg_lb0:
  .asciz "["
 lg_rb:
@@ -16535,7 +16513,6 @@ dm_ok:                            /* `call dm_ok,[],0` -> d1 1 when P is valid a
  .set DV0, 3800                   /* dr1 / dr2 values (read as Normal now) */
  .set DV1, 3900                   /* dr3: DV1 + 0 Normal, 1 CRT, 2 ART, 3 COLOR, 4 MONO */
  .set PV0, 4000
- .set LV0, 4100
  .set ST_DC0, 0x7f48              /* "CRT", "ART", "COLOR", "MONO" (dr3) */
  .set ST_DH, 0x7f4c               /* the options' help text */
  .set ST_DF0, 0x7f50              /* "FILM 1".."FILM 20" (cells and the row's value; the title has the film's name) */
@@ -16552,9 +16529,6 @@ dm_plist:                         /* their values: PV0 (none), PV0 + 1..4 (COLOR
  .short PV0 + 11, PV0 + 12, PV0 + 13, PV0 + 14, PV0 + 15, PV0 + 16, PV0 + 17, PV0 + 18, PV0 + 19, PV0 + 20
  .short PV0 + 21, PV0 + 22, PV0 + 23, PV0 + 24, PV0 + 25, PV0 + 26, PV0 + 27, PV0 + 28, PV0 + 29, PV0 + 30
 dm_pend:
-dm_llist:
- .short LV0, LV0 + 1, LV0 + 2, LV0 + 3
-dm_llend:
  .balign 4
 /* dm_boot (dr3..dr6: the power-on mapping) removed in dr7: with the dial moved while off, every version of it hung
  * the camera at power-on (dr3 / dr5 / dr6 on the camera). A half-press or a dial turn applies the mapping. */
@@ -18304,8 +18278,6 @@ dg_fb:                            /* a stock picture when ours cannot be made: â
 dg_rp:
  .long dg_r0
 dg_pg:
- .long 0
-dg_ns:
  .long 0
 dg_y:
  .long 0
@@ -20921,8 +20893,6 @@ cm_init:
 cm_pend:
  .byte 0
 cm_code:
- .byte 0
-cm_pm:
  .byte 0
 cm_gpm:
  .byte 0
