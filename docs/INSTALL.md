@@ -16,6 +16,9 @@ You need:
 - **A fully charged battery.** The camera must not switch off while it installs.
 - **An SD card.** Your photos on it are not touched, but back them up anyway.
 - **A computer** (Mac, Windows or Linux) with an internet connection.
+- **A copy of your camera settings** (recommended), saved before you install Caduceus. In OM Workspace, connect the camera and choose
+  *Camera › Customer Settings › Save*. If you ever go back to the camera's own firmware, you can reset the camera and
+  load them again.
 
 <!-- picture: the camera's Setup › Firmware screen showing 1.1 -->
 
@@ -249,11 +252,18 @@ switching on. v0.26.2 and v0.27 load them at switch-on, which could rarely freez
 1. If Image Aspect is 5:4, XPan or 21:9, set it to 4:3. Do the same in each custom mode that uses one.
 2. Copy `restore/E1479999.BIN` from the `Keep on your computer` folder into the card's `DCOLYMP` folder.
 3. Update the camera exactly as in [step 4](#step-4-update-the-camera).
-4. If you like, delete the `OM3MOD` folder: the camera's own firmware ignores it.
+4. Reset the camera: in the menu's Setup tab, *6. Reset/Clock/Language/Others › Reset/Initialize Settings ›
+   Initialize All Settings*. This clears your own settings too, custom modes included.
+5. If you saved your settings before you installed Caduceus, load them in OM Workspace: *Camera › Customer Settings ›
+   Load*. Don't load settings saved while Caduceus was installed: they can bring its values back.
+6. If you like, delete the `OM3MOD` folder: the camera's own firmware ignores it.
 
-If the ratio label is blank afterwards, pick a ratio in Shooting Menu 1 > Image Aspect.
+The camera then runs OM's own firmware 1.1 again.
 
-The camera is then exactly as it came from OM, on firmware 1.1.
+**Why the reset?** Flashing changes the firmware, not the settings the camera has saved. A setting from Caduceus, such
+as a button set to Dial Swap, can stay behind, and the camera's own firmware doesn't know it. If something still
+doesn't work after going back, and you skipped the reset, do it now. If only the ratio label is blank, pick a ratio in
+Shooting Menu 1 > Image Aspect.
 
 ## If something goes wrong
 

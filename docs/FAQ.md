@@ -23,7 +23,8 @@ proven for both installing and going back. You can always go back to the camera'
 ### What about my warranty?
 
 It's an unofficial change to the camera's firmware, so it may affect your warranty with OM Digital Solutions. Going
-back to the official firmware puts the camera exactly as it came from OM.
+back to the official firmware puts OM's own firmware 1.1 on the camera again. Settings the camera has saved stay until
+you reset it: see [going back](INSTALL.md#going-back-to-the-cameras-own-firmware).
 
 ### Why do I have to make the update file myself?
 
@@ -32,7 +33,9 @@ launcher adds them to your copy of OM's official file. It downloads that file fr
 
 ### Can I go back to the camera's own firmware?
 
-Yes, at any time: see [going back](INSTALL.md#going-back-to-the-cameras-own-firmware). It takes up to about five minutes.
+Yes, at any time: see [going back](INSTALL.md#going-back-to-the-cameras-own-firmware). It takes up to about five minutes,
+plus a reset of the camera's settings. Save your settings in OM Workspace before you install Caduceus, so you can load
+them again afterwards.
 
 ## Films and settings
 
