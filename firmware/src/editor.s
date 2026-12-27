@@ -20714,7 +20714,7 @@ cm_load:
  bne 91f
  call cm_val,[d2,d3,a2,a3],20     /* no choice kept: the one now */
  movbu d0,(cm_gpm)
- ret [d2,d3,a2,a3],24
+ jmp 98f
 91:
  movbu d1,(cm_gpm)
  mov d1,d0                        /* -> COLOR k's own picture mode */
@@ -20759,6 +20759,23 @@ cm_load:
  mov (rc_in),a0
  mov 0,a1
  call dm_rec,[d2,d3,a2,a3],36
+98:
+ mov SID_PICTURE_MODE,d0          /* custom mode switch: drop bb_on at once if the new mode has no Border, */
+ call sget,[],4                   /* so bl_band clears any stale live-view band before the next grid rebuild */
+ call fl_k,[],0
+ cmp 0,d0
+ blt 99f
+ asl 6,d0
+ add SLOT_BASE,d0
+ mov a2,a1
+ add d0,a1
+ movbu (SLOT_BORDER,a1),d0
+ cmp 0,d0
+ bne 90f
+99:
+ clr d0
+ mov d0,(bb_on)
+90:
  ret [d2,d3,a2,a3],24
 
 /* dm_know: `call dm_know,[d2],8`: dm_pos <- the Creative Dial's position from its family (897) when it is not known
@@ -22692,6 +22709,7 @@ bl_bret:
                                     * first draw there was offset from their later pieces, camera 2026-12-10) */
  calls bz_evq
  mov d0,d1
+ mov d1,(bb_evq)                  /* display mode bb_x0..bb_h was built for (0 rear, 1 EVF 1/2, 2 EVF 3) */
  mov (4,sp),d0
  add 8,sp
  cmp 2,d1
@@ -22951,6 +22969,7 @@ bl_binit:
 .set PNL_SCP, 467                 /* the super control panel */
 .set GS_REC, 2                    /* the GUI state's parents (its first byte) whose screens show the live picture, */
 .set GS_MENU_LV, 4
+.set GS_PLAY, 5                   /* playback / Rec View: never keep the live-view band on it */
 .set GS_LV_SCP, 3                 /* but for this child of GS_MENU_LV: the super control panel */
 bl_band:
  mov a0,(bb_a0)
@@ -23019,7 +23038,7 @@ bl_band:
  bne 21f
  mov (bb_on),d0
  cmp 0,d0
- beq 21f
+ beq 20f
  mov (68,sp),d0                   /* the helper's return word, as for bz_tr */
  mov d0,(bt_ret)
  mov bz_lvt,d0
@@ -23031,7 +23050,29 @@ bl_band:
 20:
  mov (bb_on),d0
  cmp 0,d0
- beq 9f
+ bne 25f
+ mov (bz_lst + BZ_RW - 4),d0      /* no Border on the active mode: clear any stale live-view band from both buffers */
+ cmp 0,d0
+ beq 21b
+ mov (GUI_STATE_PTR),a0
+ cmp 0,a0
+ beq 24f
+ movbu (a0),d0
+ cmp 4,d0
+ bne 24f
+ movbu (1,a0),d0
+ cmp 0x18,d0
+ beq 21b                          /* Picture Mode editor: bz_page owns the band */
+24:
+ clr d0
+ mov d0,(bb_l)
+ add -4,sp
+ calls bz_olc
+ add 4,sp
+ clr d0
+ mov d0,(bz_lst + BZ_RW - 4)
+ bra 21b
+25:
  mov (24,sp),d0
  cmp 125,d0
  bne 9f                           /* only the shipped line's own entries */
@@ -23053,6 +23094,14 @@ bl_band:
  clr d0
  mov d0,(bb_l)                    /* GUI layer 0: above the image and bars, below every GUI draw */
  add -4,sp                        /* our (0,sp) is the saved a3: calls writes its return word at (0,sp) */
+ movbu (CR_A1),d0                 /* do not draw a band built for another aspect or display (offset until rebuild) */
+ mov (bp_asp),d1
+ cmp d1,d0
+ bne 26f
+ calls bz_evq
+ mov (bb_evq),d1
+ cmp d1,d0
+ bne 26f
  calls bz_evi                     /* viewfinder Styles 1 / 2: the rects out to the picture's edges */
  calls bz_old                     /* a band at another rect before: cleared */
  mov BANDTAB,a0
@@ -23065,6 +23114,15 @@ bl_band:
  calls bz_lv4                     /* both layer-0 buffers: after a power-on this may run once, and the screen
                                      * alternates the two (the band blinked on, off, on) */
  calls bz_evo                     /* the grid's own rects back, for bz_nol */
+ bra 27f
+26:
+ mov (bz_lst + BZ_RW - 4),d0
+ cmp 0,d0
+ beq 27f
+ calls bz_olc
+ clr d0
+ mov d0,(bz_lst + BZ_RW - 4)
+27:
  add 4,sp
  mov (bb_a0),a0
  mov (bb_a1),a1
@@ -23338,6 +23396,13 @@ bz_olc:
  * Device Connection (panel 447), and the band went over both. Live view's first draws can come before the state
  * changes. Any other panel goes by the state, and the parent of 0x0108 is not enough. Uses a0, d0, d1. */
 bz_scr:
+ mov (GUI_STATE_PTR),a0
+ cmp 0,a0
+ beq 2f
+ movbu (a0),d0
+ cmp GS_PLAY,d0
+ beq 8f                           /* playback / Rec View: clear any live-view band even if PNL_NOW is still PNL_LV */
+2:
  movhu (PNL_NOW),d0
  cmp PNL_LV,d0
  beq 1f
@@ -23388,6 +23453,8 @@ bz_off:
  clr d0
  mov d0,(bt_on)
 2:
+ clr d0
+ mov d0,(bz_row)                  /* clear stale Border-slider flag when leaving live-picture screens */
  add 4,sp
  ret [d2,d3,a2,a3],16
 
@@ -23803,6 +23870,14 @@ bz_lvd:
  beq 9f
  clr d0
  mov d0,(bb_l)
+ movbu (CR_A1),d0                 /* do not redraw a band built for another aspect or display (offset until rebuild) */
+ mov (bp_asp),d1
+ cmp d1,d0
+ bne 8f
+ calls bz_evq
+ mov (bb_evq),d1
+ cmp d1,d0
+ bne 8f
  calls bz_evi
  calls bz_old
  mov BANDTAB,a0
@@ -23814,6 +23889,14 @@ bz_lvd:
  mov a0,(bb_rec)
  calls bz_lv4
  calls bz_evo
+ bra 9f
+8:
+ mov (bz_lst + BZ_RW - 4),d0
+ cmp 0,d0
+ beq 9f
+ calls bz_olc
+ clr d0
+ mov d0,(bz_lst + BZ_RW - 4)
 9:
  add 4,sp
  ret [d2,d3,a2,a3],16
@@ -23870,6 +23953,13 @@ bz_page:
  mov (bp_asp),d3
  cmp d2,d3
  bne 7f                           /* the rect is another aspect's */
+ mov d0,d3                        /* keep |Border| across bz_evq */
+ calls bz_evq
+ mov (bb_evq),d1
+ cmp d1,d0
+ bne 7f                           /* the rect is another display's */
+ mov d3,d0
+ mov (bb_w),d1
  mov (bb_h),d2
  add -1,d2                        /* bl_tail's h: bb_h counts the last row too */
  cmp d1,d2
@@ -24197,6 +24287,8 @@ bt_on:                            /* 1 while bz_tr draws: through the RECT port,
 
 .balign 4
 bb_on:                            /* #127: the band may draw (bl_binit sets it, bl_tail clears it on every rebuild) */
+ .space 4
+bb_evq:                           /* display mode (bz_evq) when bl_binit took bb_x0..bb_h */
  .space 4
 bb_x0:                            /* #127: the band's rects: x0, y0, x1 - B, y1 - B, w, h, B, palette index */
  .space 4
