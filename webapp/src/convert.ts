@@ -480,7 +480,7 @@ export function captureOneExtras(p: CoStyle): { look: Partial<Look>; mapped: str
   const grain = n('FilmGrainAmount');
   if (grain > 0) { look.film_grain = grain <= 25 ? 1 : grain <= 50 ? 2 : 3; mapped.push(`Film Grain ${grain} → Film Grain ${['', 'Low', 'Med', 'High'][look.film_grain]}`); }
   const vig = n('VignettingAmount');
-  if (Math.abs(vig) >= 0.25) { look.vignette = Math.max(-OM3.shading, Math.min(OM3.shading, Math.round(-vig * 1.5))); mapped.push(`Vignetting ${vig} EV → Shading ${look.vignette > 0 ? '+' : ''}${look.vignette}`); }
+  if (Math.abs(vig) >= 0.25) { look.vignette = Math.max(-OM3.shading, Math.min(OM3.shading, Math.round(vig * 1.5))); mapped.push(`Vignetting ${vig} EV → Shading ${look.vignette > 0 ? '+' : ''}${look.vignette}`); }
   const cl = n('Clarity');
   if (cl >= 15) { look.effect = { type: 'clarity', strength: Math.max(1, Math.min(5, Math.round(cl / 20))) }; mapped.push(`Clarity ${cl} → Clarity ${look.effect.strength}`); }
   else if (cl <= -15) { look.effect = { type: 'bloom', strength: Math.max(1, Math.min(5, Math.round(-cl / 20))) }; mapped.push(`Clarity ${cl} → Glow ${look.effect.strength}`); }

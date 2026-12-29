@@ -8,6 +8,7 @@ What changed in each version of Caduceus for OM-3, newest first. To install or u
 
 | Version | Released | What's new |
 |---|---|---|
+| [v0.42.2](#v0422) | 2026-12-29 | Border live-view band fixes on custom mode switch / aspect change; Picture Mode arrow-button fix; Film ISO burst guard fix; LookLab `FILMS.BIN` Border / `.costyle` Vignetting fixes; `patch.py` `CURVES.BIN` preservation & stale-file cleanup |
 | [v0.42.1](#v0421) | 2026-12-24 | The Shading Effect slider moves again (#252); Dial Swap and Picture Mode before Off in the button lists, with clearer labels (#250) |
 | [v0.42](#v042) | 2026-12-24 | Everything from v0.42-beta, plus crop modes built in (5:4, XPan, 21:9); Color Channels with the camera's Color Filter for black and white films; a Color Mix wheel; a level line that turns green side to side; faster photos with Halation and Film Grain; Clarity in live view; many fixes; one release with both builds |
 | [v0.42-beta](#v042-beta-test-version) | 2026-12-16 (test version) | Picture Mode's new row pages in the camera's own look (by crombach); Picture Mode on a button; black and white films on Channel Swap; even hue steps (#172); the whole look in each photo's XMP (by iancw); a Level Gauge choice: Standard or a Caduceus horizon line; fixes for #184 and custom modes saved on stock firmware; one release with both builds (flashed and SD card) |
@@ -68,6 +69,22 @@ What changed in each version of Caduceus for OM-3, newest first. To install or u
 
 Versions are named v0.N from v0.18 on. Earlier builds were called "test N" while they were tried on the camera; the
 same number is used here (test 17 = v0.17).
+
+## v0.42.2
+
+2026-12-29. Maintenance and reliability update to v0.42.1, both builds in one release. [Notes](releases/v0.42.2/NOTES.md).
+
+- **Border live-view band (`editor.s`):** clear stale live-view bands when switching custom modes to a mode without a
+  Border, clear `bz_row` when leaving live-picture screens, and guard against drawing bands built for another aspect
+  ratio or display mode.
+- **Picture Mode on arrow buttons (`pmbtn.s`):** fixed `PM_UP` event bit tests so Down and Right arrows work, Up and
+  Left releases exit `PM_OKST` cleanly, and Left/Right arrows respect the `Direct Function` (`PM_PAD == 2`) setting.
+- **Film ISO burst guard (`isoblock.s`):** fixed `USCLK` countdown subtraction (`pb_t0 - USCLK`) so the 20 ms burst
+  guard triggers properly.
+- **Installer (`firmware/patch.py`):** preserve `CURVES.BIN` when keeping custom films on the card, and remove stale
+  `.BIN` files from `OM3MOD` before writing a new build.
+- **LookLab (`webapp/src/main.ts`, `convert.ts`):** decode `FILMS.BIN` (`OMFS`) with v0.41+ Border rules so positive
+  `Border` (`+1..+5`) is not misread as legacy Art Effect, and fix `.costyle` `VignettingAmount` import sign.
 
 ## v0.42.1
 

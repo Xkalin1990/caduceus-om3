@@ -480,10 +480,10 @@ pb_cs:
  add 12,sp
  cmp 0,d2
  beq 9f                           /* video / S&Q: free */
- mov (USCLK),d3
+ mov (USCLK),d3                   /* counts down */
  mov (pb_t0),d2
- sub d2,d3                        /* now - the burst's start */
- cmp GUARD_US,d3
+ sub d3,d2                        /* the burst's start - now */
+ cmp GUARD_US,d2
  bcc 3f
  mov (pb_nq),d2
  inc d2

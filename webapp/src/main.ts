@@ -2728,11 +2728,11 @@ async function om3OpenFiles(files: File[]) {
   read.sort((a, b) => after(a.bytes) - after(b.bytes));
   for (const { f, bytes } of read) await om3OpenOne(f, bytes);
 }
-async function om3OpenOne(f: File, bytes: Uint8Array) {
+async function om3OpenOne(f: File, bytes: Uint8Array, forceV28 = false) {
   if (/\.(cube|xmp|lrtemplate|costyle)$/i.test(f.name)) { await gradeDialog(f); return; }
   const magic = bytes.length >= 4 ? String.fromCharCode(...bytes.subarray(0, 4)) : '';
   try {
-    if (magic === 'OM3P') { const bk = readProfiles(bytes, om3Fw28()); replaceBank(bk, `Opened ${f.name} (${bk.flat().filter(Boolean).length} looks)`); return; }
+    if (magic === 'OM3P') { const bk = readProfiles(bytes, forceV28 || om3Fw28()); replaceBank(bk, `Opened ${f.name} (${bk.flat().filter(Boolean).length} looks)`); return; }
     if (magic === 'OM3K') { om3OpenCurves(bytes, f.name); return; }
     if (magic === 'OMPI') { om3OpenFilmIso(bytes, f.name); return; }
     if (magic === 'OMFS') { await om3OpenFilms(f, bytes); return; }
@@ -2766,7 +2766,7 @@ async function om3OpenFilms(f: File, bytes: Uint8Array) {
   const parts = filmsParts(bytes), order = ['LOOKS.BIN', 'CURVES.BIN', 'FILMISO.BIN'];
   const use = parts.filter((p) => order.includes(p.name)).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   if (!use.length) throw new Error('this FILMS.BIN holds no films');
-  for (const p of use) await om3OpenOne(new File([p.data as BlobPart], `${f.name} (${p.name})`), p.data);
+  for (const p of use) await om3OpenOne(new File([p.data as BlobPart], `${f.name} (${p.name})`), p.data, true);
 }
 /** CURVES.BIN (firmware v0.30): each film's curves and colour mix, back on the looks of the LOOKS.BIN it was saved with. */
 function om3OpenCurves(bytes: Uint8Array, name: string) {

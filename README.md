@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  Latest: <b>v0.42.1</b> (2026-12-24), as a <b>firmware build</b> and an <b>SD card build</b>
+  Latest: <b>v0.42.2</b> (2026-12-29), as a <b>firmware build</b> and an <b>SD card build</b>
 </p>
 
 ## What it does

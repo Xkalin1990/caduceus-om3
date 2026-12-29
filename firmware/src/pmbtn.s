@@ -71,9 +71,9 @@ pm_look:
  add -PM_UP,d2
  cmp 16,d2
  bcc 0f
- btst 2,d2
- bne 0f
  btst 1,d2
+ bne 0f
+ btst 0,d2
  bne 5f
  bra 6f
 0:
@@ -188,8 +188,6 @@ pm_is:
  add -PM_UP,d1
  cmp 16,d1
  bcc 1f
- btst 3,d1
- bne 1f
  mov d0,d3
  mov PM_PAD,d0
  call ar_getv,[d2,a2],24

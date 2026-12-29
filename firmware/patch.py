@@ -294,7 +294,7 @@ RECENT_RELEASES = 5
 CARD_FOLDERS = ('DCOLYMP', 'OM3MOD')
 LOOKS_FILE = Path('OM3MOD') / 'LOOKS.BIN'
 FILMS_FILE = Path('OM3MOD') / 'FILMS.BIN'          # v0.41: the films' card files in one (card/mkfilms.py)
-OWN_PARTS = ('LOOKS.BIN', 'NAMES.BIN', 'FILMISO.BIN')   # the user's own films, their names and ISOs
+OWN_PARTS = ('LOOKS.BIN', 'CURVES.BIN', 'NAMES.BIN', 'FILMISO.BIN')   # the user's own films, curves, names and ISOs
 OLD_CODE = Path('OM3MOD') / 'ISOLOCK.BIN'           # Film ISO's card code up to v0.41-beta9; CODE.BIN from v0.41
 
 
@@ -536,8 +536,11 @@ def main():
     out = Path(a.out)
     cards = sorted(f.name for f in rdir.glob('*.BIN'))
     keep = out.parent / KEEP_DIR
-    for d in (out / 'DCOLYMP', keep / 'restore') + ((out / 'OM3MOD',) if cards else ()):
+    for d in (out / 'DCOLYMP', keep / 'restore') + ((out / 'OM3MOD',) if cards or sd else ()):
         d.mkdir(parents=True, exist_ok=True)
+    if (out / 'OM3MOD').is_dir():
+        for stale in (out / 'OM3MOD').glob('*.BIN'):
+            stale.unlink()
     (out / 'DCOLYMP' / 'E1479999.BIN').write_bytes(pkg)
     (keep / 'restore' / 'E1479999.BIN').write_bytes(raw)
     for name in cards:
